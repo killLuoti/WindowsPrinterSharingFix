@@ -6609,7 +6609,7 @@ if ($script:skipInteractiveLoop -ne $true) {
                     Pause-User
                 }
                 else {
-                    $errChoice = if ($script:lang -eq "EN") { "`n  [-] Unrecognized choice '$choice'. Enter a number (1-9), [L] for language, or 0 to exit." } else { "`n  [-] Pilihan menu '$choice' tidak dikenali. Masukkan angka 1-9, [L] ganti bahasa, atau 0." }
+                    $errChoice = if ($script:lang -eq "EN") { "`n  [-] Unrecognized choice '$choice'. Enter a number (1-9), [L] for language, or 0 to exit." } elseif ($script:lang -eq "ZH") { "`n  [-] 未识别的输入: '$choice'. 请输入数字 1-9、[L] 切换语言,或 0 退出。" } else { "`n  [-] Pilihan menu '$choice' tidak dikenali. Masukkan angka 1-9, [L] ganti bahasa, atau 0." }
                     Write-Host $errChoice -ForegroundColor Red
                     Start-Sleep -Milliseconds 1200
                 }
