@@ -83,14 +83,14 @@ $script:IsPlanMode     = [bool]$Plan
 $script:IsVerifyMode   = [bool]$Verify
 $script:IsReadOnlyMode = ($script:IsAnalyzeMode -or $script:IsAuditMode -or $script:IsPlanMode -or $script:IsVerifyMode)
 
-$script:lang = "ID"
+$script:lang = "ZH"
 try {
     $savedLang = (Microsoft.PowerShell.Management\Get-ItemProperty -Path "HKCU:\Software\WindowsPrinterSharingFix" -Name "Language" -ErrorAction SilentlyContinue).Language
-    if ($savedLang -in @("ID", "EN")) {
+    if ($savedLang -in @("ZH", "ID", "EN")) {
         $script:lang = $savedLang
     }
 } catch {}
-if ($Language -and $Language -match '^(EN|ID)$') {
+if ($Language -and $Language -match '^(EN|ID|ZH)$') {
     $script:lang = $Language.ToUpper()
 }
 
@@ -347,6 +347,8 @@ function Pause-User {
     Write-Host ""
     if ($script:lang -eq "EN") {
         Write-Host "  [>] Press ENTER to return..." -ForegroundColor Yellow
+    } elseif ($script:lang -eq "ZH") {
+        Write-Host "  [>] 按 ENTER 继续..." -ForegroundColor Yellow
     } else {
         Write-Host "  [>] Tekan ENTER untuk kembali..." -ForegroundColor Yellow
     }
@@ -4072,7 +4074,7 @@ function Fix-ClientWorkstationRole {
 
 function Set-AppLanguage {
     param([string]$NewLang)
-    if ($NewLang -in @("ID", "EN")) {
+    if ($NewLang -in @("ZH", "ID", "EN")) {
         $script:lang = $NewLang
         try {
             if (-not (Microsoft.PowerShell.Management\Test-Path "HKCU:\Software\WindowsPrinterSharingFix")) {
@@ -4084,10 +4086,13 @@ function Set-AppLanguage {
 }
 
 function Toggle-AppLanguage {
-    if ($script:lang -eq "ID") {
+    # Cycle ZH -> EN -> ID -> ZH
+    if ($script:lang -eq "ZH") {
         Set-AppLanguage -NewLang "EN"
-    } else {
+    } elseif ($script:lang -eq "EN") {
         Set-AppLanguage -NewLang "ID"
+    } else {
+        Set-AppLanguage -NewLang "ZH"
     }
 }
 
@@ -5835,8 +5840,29 @@ function Show-MainMenu {
         Write-Host "                   or direct mode: plan, analyze, audit, verify, debug, or classic codes." -ForegroundColor Gray
         Write-Host ("-" * 86) -ForegroundColor Cyan
         Write-Host "Select option: " -NoNewline -ForegroundColor Yellow
-    }
-    else {
+    } elseif ($script:lang -eq "ZH") {
+        Write-Host "  请选择修复类别:" -ForegroundColor Yellow
+        Write-Host ""
+        Write-Host "  [1] 快速与自动化解决方案 (ALLFIX 与现代 Win 11)" -ForegroundColor Green -NoNewline
+        Write-Host "      <-- 推荐" -ForegroundColor Red
+        Write-Host "  [2] 修复特定错误代码 (0x11b、0x709、0xbc4、0x040 等)" -ForegroundColor White
+        Write-Host "  [3] 网络、文件和打印机共享 (SMB) 与防火墙" -ForegroundColor White
+        Write-Host "  [4] 后台打印程序服务与打印队列维护" -ForegroundColor White
+        Write-Host "  [5] 驱动管理与幽灵 / USB 打印机清理" -ForegroundColor White
+        Write-Host "  [6] 凭据、访问权限与安全 (Vault、LVA、UAC)" -ForegroundColor White
+        Write-Host "  [7] 端口映射与手动连接 (UNC 端口映射与 TCP/IP)" -ForegroundColor White
+        Write-Host "  [8] 备份、系统诊断与恢复" -ForegroundColor White
+        Write-Host ""
+        Write-Host "  [9] 帮助与使用指南" -ForegroundColor Cyan
+        Write-Host "  [L] 切换语言 / 切换到英文" -ForegroundColor Yellow
+        Write-Host "  [0] 退出程序" -ForegroundColor DarkGray
+        Write-Host ""
+        Write-Host ("-" * 86) -ForegroundColor Cyan
+        Write-Host "  [快捷键提示]: 输入菜单编号 (1-9),按 [L] 切换语言,或直接输入经典代码" -ForegroundColor Gray
+        Write-Host "                   如 84 (全部修复)、83 (深度修复)、64 (备份)、86 (UNC)。" -ForegroundColor Gray
+        Write-Host ("-" * 86) -ForegroundColor Cyan
+        Write-Host "请选择: " -NoNewline -ForegroundColor Yellow
+    } else {
         Write-Host "  PILIH KATEGORI PERBAIKAN:" -ForegroundColor Yellow
         Write-Host ""
         Write-Host "  [1] Solusi Cepat & Otomatis (ALLFIX & Windows 11 Terbaru)" -ForegroundColor Green -NoNewline
